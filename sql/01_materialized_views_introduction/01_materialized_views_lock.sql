@@ -9,7 +9,7 @@ CREATE MATERIALIZED VIEW IF NOT EXISTS
        products_materialized_view
 AS
 SELECT * FROM products;
--- Materialized view in pgsql, SQL in general helps to store the result of a query physically,
+-- Materialized view in pgsql or SQL in general helps to store the result of a query physically,
 -- so that it can be queried later without having to re-execute the original query. Allowing for a faster response time for complex queries,
 -- especially when the underlying data does not change frequently.
 
