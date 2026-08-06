@@ -47,11 +47,19 @@ function timeSelect($conn, string $view): float
     return microtime(true) - $start;
 }
 
-function refreshMaterializedView(string $host, string $db, string $user, string $password, string $view) {
+function refreshMaterializedView(string $host, string $db, string $user, string $password, int $type) {
     $refresher = connect($host, $db, $user, $password);
     $reader = connect($host, $db, $user, $password, force: true);
 
-    $sql = "REFRESH MATERIALIZED VIEW $view;";
+    $view = match($type) {
+        1 => "prodcuts_materialized_view_complete_refresh_slow",
+        2 => "products_materialized_view",
+        3 => "prodcuts_materialized_view_concurrently_refreshed",
+    };
+
+    echo $view . PHP_EOL;
+
+    $sql = "REFRESH MATERIALIZED VIEW" . ($type === 3 ? " CONCURRENTLY" : "") . " $view;";
 
     echo str_repeat("=", 20);
     echo "Refreshing materialized view";
@@ -66,11 +74,15 @@ function refreshMaterializedView(string $host, string $db, string $user, string 
     $waited = timeSelect($reader, $view);
     echo "Reader was blocked for {$waited} seconds on a plain select" . PHP_EOL;
 
+    if($type === 3) {
+        echo "Reader already finished, but we need to wait for the refresh to finish on the materialized view that still has the pg_sleep(3)" . PHP_EOL;
+    }
+
     $res = pg_get_result($refresher);
     if($res !== false && pg_result_error($res)) {
         printf("Refresh failed: %s\n", pg_result_error($res));
     } else {
-        echo "Refresh finished.\n";
+        echo "Refresh finished.\n" . PHP_EOL;
     }
 
     pg_close($refresher);
@@ -80,9 +92,5 @@ function refreshMaterializedView(string $host, string $db, string $user, string 
 
 $chosenType = (int) readline("Choose 1 for materialized view with sleep and 2 for materialized view without sleep: ");
 echo PHP_EOL;
-if($chosenType === 1) {
-    refreshMaterializedView($host, $db, $user, $password, "prodcuts_materialized_view_complete_refresh_slow");
-    exit;
-}
 
-refreshMaterializedView($host, $db, $user, $password, "products_materialized_view");
+refreshMaterializedView($host, $db, $user, $password, $chosenType);
