@@ -51,7 +51,7 @@ services:
     ports:
       - "8000:80"
     volumes:
-      - ./php/app:/var/www/html
+      - ./php:/var/www/html
     depends_on:
       postgres:
         condition: service_healthy
