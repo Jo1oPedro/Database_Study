@@ -14,10 +14,10 @@ CREATE OR REPLACE FUNCTION refresh_products_materialized_view_locked_on_statemen
        RETURNS TRIGGER
        LANGUAGE plpgsql
 AS $$
-BEGIN
+    BEGIN
         REFRESH MATERIALIZED VIEW CONCURRENTLY products_materialized_view_refresh_locked_on_statements;
-RETURN NULL;
-END;
+        RETURN NULL;
+    END;
 $$;
 
 CREATE TRIGGER trg_refresh_products_materialized_view_locked_on_statements
